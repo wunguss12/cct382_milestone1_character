@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,15 +20,28 @@ public class CameraEffects : MonoBehaviour
     [SerializeField] private float blendSpeed = 5f;
 
     [Header("Sprint FOV")]
-    [SerializeField] private float baseFov = 60f;
-    [SerializeField] private float sprintFov = 70f;
+    [SerializeField] private float baseFov = 80f;
+    [SerializeField] private float sprintFov = 90f;
 
-    [Header("Recoil (demo: left mouse / right trigger)")]
+    [Header("Recoil")]
     [SerializeField] private bool demoRecoilInput = false;
-    [SerializeField] private float recoilForce = 0.5f;
+    [Tooltip("Strength of the Impulse Source shake. It pushes the view DOWN by default. 0 turns it off.")]
+    [SerializeField] private float recoilForce = 0;
+
+    [Header("Punch Recoil")]
+    [Tooltip("How far the camera lunges forward on a hit (metres). Needs a Cinemachine Camera Offset extension.")]
+    [SerializeField] private float lungeDistance = 0.25f;
+    [Tooltip("Extra field of view added at the peak of a hit (degrees).")]
+    [SerializeField] private float fovKick = 6f;
+    [Tooltip("Total length of the punch effect in seconds (fast in, slow out).")]
+    [SerializeField] private float punchDuration = 0.25f;
 
     private CharacterController controller;
     private CinemachineBasicMultiChannelPerlin noise;
+    private CinemachineCameraOffset cameraOffset;
+    private Coroutine punchRoutine;
+    private float punchAmount;      // 0 = no punch, 1 = peak of the punch
+    private float sprintFovBlend;   // smoothed FOV from walking/sprinting
 
     private void Awake()
     {
@@ -41,9 +55,18 @@ public class CameraEffects : MonoBehaviour
         }
 
         noise = cinemachineCamera.GetComponent<CinemachineBasicMultiChannelPerlin>();
+        cameraOffset = cinemachineCamera.GetComponent<CinemachineCameraOffset>();
+        sprintFovBlend = cinemachineCamera.Lens.FieldOfView;
 
         if (recoilSource == null)
             recoilSource = GetComponent<CinemachineImpulseSource>();
+
+        if (cameraOffset == null)
+        {
+            Debug.LogWarning(
+                "No Cinemachine Camera Offset extension found on the Cinemachine Camera, " +
+                "so the forward lunge is disabled (the FOV kick still works).", this);
+        }
     }
 
     private void Update()
@@ -64,10 +87,17 @@ public class CameraEffects : MonoBehaviour
                 noise.FrequencyGain, Mathf.Lerp(idleFrequency, runFrequency, speedT), k);
         }
 
+        // Sprint FOV is smoothed on its own; the punch kick is added on top
+        // so the two effects don't fight each other.
+        sprintFovBlend = Mathf.Lerp(sprintFovBlend, Mathf.Lerp(baseFov, sprintFov, speedT), k);
+
         LensSettings lens = cinemachineCamera.Lens;
-        lens.FieldOfView = Mathf.Lerp(
-            lens.FieldOfView, Mathf.Lerp(baseFov, sprintFov, speedT), k);
+        lens.FieldOfView = sprintFovBlend + fovKick * punchAmount;
         cinemachineCamera.Lens = lens;
+
+        // Forward lunge, in the camera's own forward direction.
+        if (cameraOffset != null)
+            cameraOffset.Offset = new Vector3(0f, 0f, lungeDistance * punchAmount);
 
         // Demo trigger - call Recoil() from your weapon script instead.
         bool fired = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -79,7 +109,26 @@ public class CameraEffects : MonoBehaviour
 
     public void Recoil()
     {
-        if (recoilSource != null)
+        if (recoilSource != null && recoilForce > 0f)
             recoilSource.GenerateImpulseWithForce(recoilForce);
+
+        // Restart the punch if it is still running from the last hit.
+        if (punchRoutine != null)
+            StopCoroutine(punchRoutine);
+
+        punchRoutine = StartCoroutine(PunchRoutine());
+    }
+
+    // Rises quickly to 1 (first 20% of the time), then eases back to 0.
+    private IEnumerator PunchRoutine()
+    {
+        for (float t = 0f; t < punchDuration; t += Time.deltaTime)
+        {
+            float x = t / punchDuration;
+            punchAmount = x < 0.2f ? x / 0.2f : 1f - (x - 0.2f) / 0.8f;
+            yield return null;
+        }
+
+        punchAmount = 0f;
     }
 }
