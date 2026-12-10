@@ -17,6 +17,8 @@ public class TargetDummy : MonoBehaviour, IDamageable
     [Header("Stats")]
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float respawnDelay = 2f;
+    [Tooltip("On = training dummy that comes back. Off = enemy that stays defeated.")]
+    [SerializeField] private bool respawnAfterDefeat = true;
 
     [Header("Renderer")]
     [Tooltip("Leave empty to use the first Renderer on this object or its children.")]
@@ -94,6 +96,13 @@ public class TargetDummy : MonoBehaviour, IDamageable
         onDefeated?.Invoke();
 
         yield return Fade(dissolveId, 0f, 1f, dissolveDuration);
+
+        if (!respawnAfterDefeat)
+        {
+            gameObject.SetActive(false);
+            yield break;
+        }
+
         yield return new WaitForSeconds(respawnDelay);
 
         currentHealth = maxHealth;
