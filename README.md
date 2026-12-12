@@ -22,3 +22,6 @@ The final room that contains 1 object, a Gold Sphere that glows. Win the player'
 In order to win the game, the player must reach Room 3 and the win zone Gold Sphere. The player can lose the game by getting their health reduced to 0. This can be done by getting hit by the guard or by failing the jump in the hallway into Room 3. 
 
 ![](https://github.com/wunguss12/cct382_milestone1_character/blob/main/pitlose.gif)
+
+## Running the build
+In order to actually play the prototype game you must first locate the "exe" folder in the repository. You must then download that folder. Once that folder is downloaded, extract the zip and run the exe file within the folder. Open it and play.
