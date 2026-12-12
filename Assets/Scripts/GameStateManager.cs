@@ -90,7 +90,16 @@ public class GameStateManager : MonoBehaviour
     private void Update()
     {
         if (!gameOver)
+        {
+            // Safety net: also check health every frame. The event normally
+            // triggers the loss, but listener order can differ between the
+            // Editor and a build, and an error in another listener would
+            // stop the event from ever reaching this script.
+            if (playerHealth != null && playerHealth.value <= 0f)
+                EndGame(false);
+
             return;
+        }
 
         Keyboard keyboard = Keyboard.current;
         Gamepad gamepad = Gamepad.current;

@@ -1,2 +1,17 @@
 fileFormatVersion: 2
 guid: 3e7c4d5724453ca4b83429a29a0e1356
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - playerHealth: {fileID: 11400000, guid: fa7e1ad2f689c574c874745bc1ad0f09, type: 2}
+  - onPlayerHealthChanged: {fileID: 11400000, guid: 909b76ed059af084d871f0aecf43976c, type: 2}
+  - onGoalReached: {fileID: 11400000, guid: 2b71fa70d31385942977a4738e7eca61, type: 2}
+  - winPanel: {instanceID: 0}
+  - losePanel: {instanceID: 0}
+  - player: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

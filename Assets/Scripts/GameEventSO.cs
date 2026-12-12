@@ -22,7 +22,18 @@ public class GameEventSO : ScriptableObject
     {
         for (int i = listeners.Count - 1; i >= 0; i--)
         {
-            listeners[i].Invoke();
+            if (i >= listeners.Count)
+                continue;
+
+            // One broken listener must not stop the others from running.
+            try
+            {
+                listeners[i].Invoke();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
     }
 

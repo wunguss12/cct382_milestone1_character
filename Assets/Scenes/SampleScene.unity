@@ -9988,9 +9988,9 @@ MonoBehaviour:
   - {fileID: 1153044190}
   - {fileID: 1496086392}
   - {fileID: 518794550}
-  patrolSpeed: 2
+  patrolSpeed: 3.5
   investigateSpeed: 3
-  chaseSpeed: 4.5
+  chaseSpeed: 6.5
   turnSpeed: 240
   waypointWaitTime: 1.5
   alertDuration: 1
@@ -9999,7 +9999,7 @@ MonoBehaviour:
   loseSightTime: 3
   repathInterval: 0.2
   attackRange: 1.8
-  attackDamage: 10
+  attackDamage: 40
   attackCooldown: 1
   playerHealth: {fileID: 11400000, guid: fa7e1ad2f689c574c874745bc1ad0f09, type: 2}
   onPlayerHealthChanged: {fileID: 11400000, guid: 909b76ed059af084d871f0aecf43976c, type: 2}
@@ -34759,8 +34759,8 @@ MonoBehaviour:
   sprintActionName: Sprint
   jumpActionName: Jump
   crouchActionName: Crouch
-  walkSpeed: 3
-  runSpeed: 7
+  walkSpeed: 4
+  runSpeed: 6.7
   crouchSpeed: 1.5
   gravity: -20
   jumpHeight: 2

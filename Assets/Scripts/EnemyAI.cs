@@ -55,7 +55,7 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Attack")]
     [SerializeField] private float attackRange = 1.8f;
-    [SerializeField] private float attackDamage = 10f;
+    [SerializeField] private float attackDamage = 40f;
     [SerializeField] private float attackCooldown = 1f;
 
     [Header("Player Health (the same assets the HUD uses)")]
