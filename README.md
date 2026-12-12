@@ -20,4 +20,5 @@ The final room that contains 1 object, a Gold Sphere that glows. Win the player'
 
 ### Win or Lose
 In order to win the game, the player must reach Room 3 and the win zone Gold Sphere. The player can lose the game by getting their health reduced to 0. This can be done by getting hit by the guard or by failing the jump in the hallway into Room 3. 
+
 ![](https://github.com/wunguss12/cct382_milestone1_character/blob/main/pitlose.gif)
